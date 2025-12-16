@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">App Tư Vấn</string>
+    <string name="title_home">Home</string>
+    <string name="title_dashboard">Dashboard</string>
+    <string name="title_favourite">Favorite</string>
+    <string name="title_profile">Profile</string>
+    <string name="title_chatbot">ChatBot</string>
+    <string name="favourite_toggle_description">Thêm vào yêu thích</string>
+    <string name="facebook_app_id">3739086256222763</string>
+    <string name="fb_login_protocol_scheme">fb3739086256222763</string>
+    <string name="facebook_client_token">87c4e63a17810881ad4c3254c43ec62e</string>
+
+</resources>

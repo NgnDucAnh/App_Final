@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp"
+    android:gravity="center">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Xác thực OTP"
+        android:textSize="24sp" />
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Mã OTP đã được gửi đến email của bạn."
+        android:layout_marginTop="8dp"/>
+    <EditText
+        android:id="@+id/input_otp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Nhập 6 số OTP"
+        android:inputType="number"
+        android:maxLength="6"
+        android:layout_marginTop="20dp" />
+    <Button
+        android:id="@+id/btn_verify_otp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Xác thực (Email)"
+        android:layout_marginTop="16dp"/>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="hoặc"
+        android:layout_marginTop="16dp"/>
+
+    <Button
+        android:id="@+id/btn_switch_to_sms"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Xác thực bằng SMS"
+        android:layout_marginTop="8dp"
+        style="?attr/materialButtonOutlinedStyle" /> </LinearLayout>

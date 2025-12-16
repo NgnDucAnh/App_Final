@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp"
+    android:gravity="center_horizontal">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Xác thực SMS"
+        android:textSize="24sp"
+        android:layout_marginTop="32dp"/>
+
+    <LinearLayout
+        android:id="@+id/layout_send_phone"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Nhập số điện thoại để nhận mã OTP"
+            android:layout_marginTop="8dp"/>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="20dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="+84"
+                android:textSize="18sp"
+                android:padding="12dp"/>
+
+            <EditText
+                android:id="@+id/input_phone_number"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:hint="912345678"
+                android:inputType="phone"
+                android:maxLength="9"
+                android:textSize="18sp"/>
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btn_send_sms_otp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Gửi mã OTP"
+            android:layout_marginTop="16dp"/>
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/layout_verify_otp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone"> <EditText
+        android:id="@+id/input_sms_otp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Nhập 6 số OTP từ SMS"
+        android:inputType="number"
+        android:maxLength="6"
+        android:layout_marginTop="32dp" />
+
+        <Button
+            android:id="@+id/btn_verify_sms_otp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Xác thực"
+            android:layout_marginTop="16dp" />
+
+        <TextView
+            android:id="@+id/tv_resend_code"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Gửi lại mã"
+            android:layout_gravity="center_horizontal"
+            android:textColor="@color/design_default_color_primary"
+            android:layout_marginTop="16dp" />
+
+    </LinearLayout>
+
+    <Button
+        android:id="@+id/btn_back_to_email"
+        style="?attr/materialButtonOutlinedStyle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:text="Quay lại xác thực Email" />
+
+</LinearLayout>
