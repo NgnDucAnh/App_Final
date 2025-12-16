@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Agentic RAG Demo</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f8fafc;
+    margin: 40px;
+    display: flex;
+    justify-content: center;
+}
+.container {
+    max-width: 800px;
+    width: 100%;
+}
+h1 {
+    color: #4f46e5;
+    text-align: center;
+}
+button {
+    background-color: #4f46e5;
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 1em;
+    margin-top: 10px;
+}
+button:hover {
+    background-color: #3730a3;
+}
+#upload-section, #chat-section, #recommend-section { /* Thêm recommend-section */
+    background: white;
+    padding: 20px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+input[type="text"] {
+    width: calc(100% - 100px); /* Lấy 100% trừ đi độ rộng của nút Gửi */
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+    font-size: 1em;
+}
+#chat-input-area {
+    display: flex;
+}
+#chat-window {
+    height: 400px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 15px;
+    overflow-y: auto;
+    margin-bottom: 20px;
+    background: #fdfdfe;
+}
+.message {
+    padding: 10px 14px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    max-width: 85%;
+    line-height: 1.4;
+    word-wrap: break-word;
+}
+.user-message {
+    background-color: #e0e7ff;
+    color: #1e3a8a;
+    margin-left: auto;
+}
+.bot-message {
+    background-color: #f1f5f9;
+    color: #334155;
+    margin-right: auto;
+}
+.bot-message p {
+    margin: 5px 0;
+}
+.bot-message h4 {
+    margin-top: 15px;
+    margin-bottom: 5px;
+    font-size: 0.9em;
+    color: #475569;
+    border-bottom: 1px dashed #cbd5e1;
+    padding-bottom: 3px;
+}
+.doc {
+    background: #f8fafc;
+    padding: 10px;
+    margin: 6px 0;
+    border-left: 4px solid #10b981;
+    border-radius: 6px;
+    font-size: 0.9em;
+}
+
+/* --- CSS MỚI CHO MODULE 2 --- */
+#json-input {
+    width: 98%;
+    height: 200px;
+    font-family: Consolas, 'Courier New', monospace;
+    font-size: 0.9em;
+    padding: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+}
+#recommend-results {
+    background: #0d1117; /* Nền đen */
+    color: #c9d1d9; /* Chữ xám */
+    padding: 15px;
+    border-radius: 6px;
+    margin-top: 15px;
+    overflow-x: auto;
+    max-height: 300px;
+    overflow-y: auto;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1> RAG Demo (Gộp Module 2 & 3)</h1>
+
+    <!-- --- MODULE 3: UPLOAD --- -->
+    <div id="upload-section">
+        <h3>Module 3: Upload tài liệu (RAG)</h3>
+        <input type="file" id="file-input" multiple>
+        <button onclick="uploadFiles()">Tải lên</button>
+        <p id="upload-status"></p>
+    </div>
+
+    <!-- --- MODULE 2: RECOMMEND (KHU VỰC MỚI) --- -->
+    <div id="recommend-section">
+        <h3>Module 2: Thử nghiệm Gợi ý</h3>
+        <p>Dán JSON hồ sơ thí sinh vào ô dưới đây:</p>
+        <textarea id="json-input">
+{
+    "THPT": {
+        "Toán": 9.0,
+        "Vật lí": 9.0,
+        "Hóa học": 9.0,
+        "Tiếng Anh": 8.5,
+        "plus": 0.5
+    },
+    "HSA": 110,
+    "TSA": 85,
+    "Region": "Miền Bắc",
+    "City": "Hà Nội",
+    "Expected_major": ["Công nghệ thông tin", "Trí tuệ nhân tạo"],
+    "Expected_university": ["ptit", "hust", "vnu"]
+}
+        </textarea>
+        <br>
+        <button onclick="getRecommendation()">Gửi Gợi ý (Test /recommend)</button>
+        
+        <h4>Kết quả gợi ý (JSON):</h4>
+        <pre id="recommend-results">Chưa có kết quả...</pre>
+    </div>
+
+    <!-- --- MODULE 3: CHAT --- -->
+    <div id="chat-section">
+        <h3>Module 3: Hỏi đáp (RAG)</h3>
+        <div id="chat-window">
+        </div>
+        <div id="chat-input-area">
+            <input type="text" id="question" placeholder="Nhập câu hỏi..." onkeydown="if(event.key==='Enter') askQuestion()">
+            <button onclick="askQuestion()">Gửi</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    async function uploadFiles() {
+        const files = document.getElementById("file-input").files;
+        if (!files.length) return alert("Chưa chọn file!");
+        const formData = new FormData();
+        for (const file of files) formData.append("files[]", file);
+        document.getElementById("upload-status").textContent = " Đang xử lý...";
+        const res = await fetch("/upload", { method: "POST", body: formData });
+        const data = await res.json();
+        document.getElementById("upload-status").textContent = data.message || data.error;
+    }
+
+    async function askQuestion() {
+        const questionInput = document.getElementById("question");
+        const question = questionInput.value;
+        if (!question) return alert("Vui lòng nhập câu hỏi!");
+
+        const chatWindow = document.getElementById("chat-window");
+
+        const userMessageDiv = document.createElement("div");
+        userMessageDiv.className = "message user-message";
+        userMessageDiv.textContent = question;
+        chatWindow.appendChild(userMessageDiv);
+
+        const botMessageDiv = document.createElement("div");
+        botMessageDiv.className = "message bot-message";
+        botMessageDiv.innerHTML = "<em>Đang suy nghĩ...</em>";
+        chatWindow.appendChild(botMessageDiv);
+
+        questionInput.value = "";
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+
+        try {
+            const res = await fetch("/ask", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ question })
+            });
+            const data = await res.json();
+            
+            let answerHtml = `<p>${data.answer.replace(/\n/g, '<br>')}</p>
+                            <p><small><strong>Thời gian:</strong> ${data.elapsed}s</small></p>`;
+
+            if (data.sources && data.sources.length > 0) {
+                answerHtml += `<h4> Nguồn:</h4>`;
+                data.sources.forEach((doc, i) => {
+                    const contentPreview = doc.content.length > 200 ? doc.content.substring(0, 200) + "..." : doc.content;
+                    answerHtml += `<div class='doc'>
+                        <b>[${i+1}] ${doc.source}</b><br>${contentPreview}
+                    </div>`;
+                });
+            }
+            
+            botMessageDiv.innerHTML = answerHtml;
+
+        } catch (error) {
+            botMessageDiv.innerHTML = "<strong>Đã xảy ra lỗi:</strong> " + error.message;
+        }
+
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+    }
+
+    // === HÀM JAVASCRIPT MỚI CHO MODULE 2 ===
+    async function getRecommendation() {
+        const jsonInput = document.getElementById("json-input").value;
+        const resultsDiv = document.getElementById("recommend-results");
+        
+        let userProfile;
+        try {
+            userProfile = JSON.parse(jsonInput);
+        } catch (e) {
+            resultsDiv.style.color = "#f87171"; // Màu đỏ
+            resultsDiv.textContent = "Lỗi: JSON không hợp lệ!\n" + e.message;
+            return;
+        }
+
+        resultsDiv.style.color = "#c9d1d9"; // Màu xám (mặc định)
+        resultsDiv.textContent = "Đang xử lý, vui lòng chờ...";
+
+        try {
+            const res = await fetch("/recommend", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(userProfile) // Gửi JSON đã parse
+            });
+            
+            const data = await res.json();
+            
+            if (!res.ok) {
+                 // Hiển thị lỗi từ server (ví dụ: lỗi 500)
+                resultsDiv.style.color = "#f87171";
+                resultsDiv.textContent = `Lỗi Server: ${data.error || res.statusText}`;
+            } else {
+                 // Hiển thị kết quả thành công
+                resultsDiv.style.color = "#a5d6ff"; // Màu xanh
+                resultsDiv.textContent = JSON.stringify(data, null, 2); // Định dạng JSON cho đẹp
+            }
+
+        } catch (error) {
+            resultsDiv.style.color = "#f87171";
+            resultsDiv.textContent = "Lỗi: Không thể kết nối đến server.\n" + error.message;
+        }
+    }
+</script>
+</body>
+</html>

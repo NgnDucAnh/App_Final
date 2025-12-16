@@ -1,0 +1,16 @@
+{
+  "THPT": {
+    "Toán": 9.0,
+    "Ngữ văn": 6.0,
+    "Tiếng Anh": 8.5,
+    "Vật lí": 8.25,
+    "Hóa học": 8.75,
+    "plus": 0.5
+  },
+  "TSA": 78,
+  "HSA": null,
+  "Region": "Miền Bắc",
+  "City": "Hà Nội",
+  "Expected_major": ["Công nghệ thông tin", "Trí tuệ nhân tạo", "Khoa học máy tính"],
+  "Expected_university": ["Đại học Bách khoa Hà Nội"]
+}
